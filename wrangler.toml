@@ -6,3 +6,5 @@ compatibility_date = "2024-08-22"
 binding = "DB"
 database_name = "eope-db"
 database_id = "faeab5b0-86fd-4a98-8304-d7bf3ff88fbc"
+[build]
+command = "npm run typecheck"
