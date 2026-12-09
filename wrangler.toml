@@ -5,4 +5,4 @@ compatibility_date = "2024-08-22"
 [[d1_databases]]
 binding = "DB"
 database_name = "eope-db"
-database_id = "여기에_DB_ID_입력"
+database_id = "faeab5b0-86fd-4a98-8304-d7bf3ff88fbc"
