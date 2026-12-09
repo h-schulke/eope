@@ -223,7 +223,7 @@ app.get('/api/settings', async (c) => {
 
 app.notFound((c) => c.text('페이지를 찾을 수 없습니다', 404))
 
-export default app as any
+export default app
 
 
 
