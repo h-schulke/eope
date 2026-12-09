@@ -14,9 +14,9 @@ const ADMIN_ID = 'admin'
 const ADMIN_PW = 'init123'
 
 const DEFAULT_SETTINGS = {
-  main_headline: '고요한 확신, 흔들리지 않는 유산',
-  main_subcopy: 'Quiet Confidence, Unwavering Legacy',
-  philosophy_body: '부의 완성은 숫자가 아닌, 가치의 전승에 있습니다.',
+  main_headline: '당신의 시간이 가치가 되는 곳',
+  main_subcopy: 'Where Time Becomes Value',
+  philosophy_body: '시간이 흘러도 변치 않는 가치를 설계합니다.',
 }
 
 async function getSettings(db: D1Database) {
