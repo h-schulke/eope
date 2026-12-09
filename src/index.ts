@@ -9,7 +9,6 @@ const app = new Hono<{ Bindings: Bindings }>()
 
 app.use('*', cors())
 
-// 관리자 계정 설정
 const ADMIN_ID = 'admin'
 const ADMIN_PW = 'init123'
 
@@ -27,8 +26,6 @@ async function getSettings(db: D1Database) {
     return settings
   } catch { return DEFAULT_SETTINGS }
 }
-
-// --- UI 렌더링 함수들 ---
 
 function renderPage(settings: Record<string, string>, sent = false) {
   return `
@@ -60,7 +57,7 @@ function renderPage(settings: Record<string, string>, sent = false) {
     input, textarea { background: #111; color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font: inherit; }
     button { background: var(--gold); color: #111; border: 0; padding: 15px 20px; border-radius: 12px; cursor: pointer; letter-spacing: .05em; }
     .notice { border: 1px solid rgba(200,169,106,.45); background: rgba(200,169,106,.12); padding: 14px 16px; border-radius: 12px; margin-bottom: 20px; }
-    footer { padding: 32px 0; border-top: 1px solid var(--line); color: var(--muted; font-size: 13px; text-align: center; }
+    footer { padding: 32px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; text-align: center; }
     .admin-link { position: fixed; bottom: 20px; right: 20px; width: 12px; height: 12px; background: rgba(255,255,255,0.1); border-radius: 50%; cursor: pointer; transition: background 0.3s; }
     .admin-link:hover { background: var(--gold); }
     @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
@@ -135,8 +132,6 @@ function renderAdmin(settings: Record<string, string>, messages: any[], error = 
   `
 }
 
-// --- 라우트 정의 ---
-
 app.get('/', async (c) => {
   const settings = await getSettings(c.env.DB)
   const sent = c.req.query('sent') === '1'
@@ -153,17 +148,14 @@ app.post('/api/contact', async (c) => {
   return c.redirect('/?sent=1#contact', 303)
 })
 
-// [관리자] 로그인 페이지
 app.get('/admin', async (c) => {
   const auth_id = c.req.query('id')
   const auth_pw = c.req.query('pw')
-  
   if (auth_id === ADMIN_ID && auth_pw === ADMIN_PW) {
     const settings = await getSettings(c.env.DB)
     const { results: messages } = await c.env.DB.prepare('SELECT * FROM contact_messages ORDER BY id DESC').all()
     return c.html(renderAdmin(settings, messages ?? []))
   }
-
   return c.html(`
     <!DOCTYPE html>
     <html lang="ko">
@@ -187,8 +179,8 @@ app.get('/admin', async (c) => {
     </body>
     </html>
   `)
+})
 
-  // [관리자] 설정 업데이트
 app.post('/admin/update-settings', async (c) => {
   const body = await c.req.parseBody()
   const id = String(body.admin_id ?? '')
@@ -224,8 +216,5 @@ app.get('/api/settings', async (c) => {
 app.notFound((c) => c.text('페이지를 찾을 수 없습니다', 404))
 
 export default app
-
-
-
-
-})
+  
+  
