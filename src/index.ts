@@ -9,6 +9,7 @@ const app = new Hono<{ Bindings: Bindings }>()
 
 app.use('*', cors())
 
+// 관리자 설정
 const ADMIN_ID = 'admin'
 const ADMIN_PW = 'init123'
 
@@ -27,6 +28,8 @@ async function getSettings(db: D1Database) {
   } catch { return DEFAULT_SETTINGS }
 }
 
+// --- UI 렌더링 함수 ---
+
 function renderPage(settings: Record<string, string>, sent = false) {
   return `
 <!DOCTYPE html>
@@ -35,44 +38,147 @@ function renderPage(settings: Record<string, string>, sent = false) {
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Eopé Family Office</title>
   <style>
-    :root { --bg: #0f0f0f; --panel: #171717; --panel-2: #1f1f1f; --gold: #c8a96a; --text: #ede7da; --muted: #a9a298; --line: rgba(255,255,255,0.12); }
+    :root { 
+      --bg: #ffffff; 
+      --bg-soft: #fbfbf9; 
+      --gold: #b39252; 
+      --gold-dark: #8e713d; 
+      --text-main: #1a1a1a; 
+      --text-muted: #666666; 
+      --line: #e5e5e0; 
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; background: radial-gradient(circle at top, #202010 0%, var(--bg) 55%); color: var(--text); font-family: Georgia, serif; }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-    header { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(16px); background: rgba(15,15,15,.72); border-bottom: 1px solid var(--line); }
-    nav { height: 72px; display: flex; align-items: center; justify-content: space-between; }
-    .logo { letter-spacing: .35em; color: var(--gold); font-size: 14px; }
-    .navlinks a { color: var(--muted); text-decoration: none; margin-left: 28px; font-size: 14px; }
-    .hero { min-height: 82vh; display: grid; align-items: center; padding: 80px 0; }
-    .eyebrow { color: var(--gold); letter-spacing: .25em; font-size: 12px; text-transform: uppercase; }
-    h1 { font-size: clamp(44px, 8vw, 88px); line-height: 1.05; margin: 22px 0; font-weight: 400; }
-    .sub { font-size: 20px; color: var(--muted); max-width: 680px; line-height: 1.7; }
-    .cta { display: inline-block; margin-top: 34px; padding: 15px 24px; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; letter-spacing: .08em; }
-    .section { padding: 92px 0; border-top: 1px solid var(--line); }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .card { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: 18px; padding: 26px; }
-    .card h3 { color: var(--gold); font-weight: 400; margin-top: 0; }
-    .philosophy { font-size: clamp(26px, 4vw, 48px); line-height: 1.35; max-width: 900px; }
-    form { display: grid; gap: 12px; max-width: 720px; }
-    input, textarea { background: #111; color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font: inherit; }
-    button { background: var(--gold); color: #111; border: 0; padding: 15px 20px; border-radius: 12px; cursor: pointer; letter-spacing: .05em; }
-    .notice { border: 1px solid rgba(200,169,106,.45); background: rgba(200,169,106,.12); padding: 14px 16px; border-radius: 12px; margin-bottom: 20px; }
-    footer { padding: 32px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; text-align: center; }
-    .admin-link { position: fixed; bottom: 20px; right: 20px; width: 12px; height: 12px; background: rgba(255,255,255,0.1); border-radius: 50%; cursor: pointer; transition: background 0.3s; }
-    .admin-link:hover { background: var(--gold); }
-    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+    body { margin: 0; background: var(--bg); color: var(--text-main); font-family: 'Pretendard', Georgia, serif; line-height: 1.6; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    
+    header { 
+      position: sticky; top: 0; z-index: 100; 
+      background: rgba(255,255,255,0.8); backdrop-filter: blur(10px); 
+      border-bottom: 1px solid var(--line); 
+    }
+    nav { height: 80px; display: flex; align-items: center; justify-content: space-between; }
+    .logo { letter-spacing: 0.3em; color: var(--gold); font-size: 18px; font-weight: 500; }
+    .nav-right { display: flex; align-items: center; gap: 20px; }
+    .navlinks a { color: var(--text-muted); text-decoration: none; margin-left: 20px; font-size: 14px; transition: color 0.3s; }
+    .navlinks a:hover { color: var(--gold); }
+    .admin-btn { 
+      background: #f0f0eb; color: #888; text-decoration: none; 
+      font-size: 11px; padding: 4px 8px; border-radius: 4px; transition: all 0.3s; 
+    }
+    .admin-btn:hover { background: var(--gold); color: white; }
+
+    .hero { min-height: 85vh; display: grid; align-items: center; padding: 100px 0; text-align: center; }
+    .eyebrow { color: var(--gold); letter-spacing: 0.2em; font-size: 13px; text-transform: uppercase; margin-bottom: 20px; }
+    h1 { font-size: clamp(40px, 7vw, 72px); line-height: 1.1; margin: 0 0 30px 0; font-weight: 400; color: var(--text-main); }
+    .sub { font-size: 22px; color: var(--text-muted); max-width: 700px; margin: 0 auto 40px auto; line-height: 1.6; }
+    .cta { 
+      display: inline-block; padding: 18px 36px; background: var(--gold); color: white; 
+      text-decoration: none; border-radius: 2px; letter-spacing: 0.05em; font-size: 15px; 
+      transition: background 0.3s; 
+    }
+    .cta:hover { background: var(--gold-dark); }
+
+    .section { padding: 120px 0; border-top: 1px solid var(--line); }
+    .section-bg { background: var(--bg-soft); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 40px; }
+    .card { background: white; border: 1px solid var(--line); padding: 40px; border-radius: 4px; transition: transform 0.3s; }
+    .card:hover { transform: translateY(-5px); }
+    .card h3 { color: var(--gold); font-weight: 400; margin-bottom: 15px; font-size: 20px; }
+    .card p { color: var(--text-muted); font-size: 15px; margin: 0; }
+    
+    .philosophy { font-size: clamp(24px, 3vw, 36px); line-height: 1.5; max-width: 800px; margin: 0 auto; text-align: center; font-weight: 300; }
+    
+    form { display: grid; gap: 15px; max-width: 600px; margin: 40px auto 0; }
+    input, textarea { 
+      width: 100%; padding: 15px; border: 1px solid var(--line); 
+      border-radius: 4px; font-family: inherit; font-size: 15px; 
+    }
+    button { 
+      background: var(--gold); color: white; border: 0; padding: 18px; 
+      border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: 500; 
+    }
+    .notice { background: #fdfcf0; border: 1px solid var(--gold); color: #8a743e; padding: 15px; border-radius: 4px; margin-bottom: 20px; text-align: center; }
+    
+    footer { padding: 60px 0; border-top: 1px solid var(--line); color: var(--text-muted); font-size: 13px; text-align: center; }
+
+    @media (max-width: 800px) { 
+      .grid { grid-template-columns: 1fr; } 
+      .navlinks { display: none; }
+    }
   </style>
 </head>
 <body>
-  <header><div class="wrap"><nav><div class="logo">EOPÉ</div><div class="navlinks"><a href="#philosophy">철학</a><a href="#capabilities">역량</a><a href="#contact">문의</a></div></nav></div></header>
+  <header>
+    <div class="wrap">
+      <nav>
+        <div class="logo">EOPÉ</div>
+        <div class="nav-right">
+          <div class="navlinks">
+            <a href="#philosophy">철학</a>
+            <a href="#capabilities">역량</a>
+            <a href="#contact">문의</a>
+          </div>
+          <a href="/admin" class="admin-btn">Admin</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
   <main>
-    <section class="hero"><div class="wrap"><div class="eyebrow">Private Family Office</div><h1>${settings.main_headline}</h1><p class="sub">${settings.main_subcopy}</p><a class="cta" href="#contact">상담 문의하기</a></div></section>
-    <section id="philosophy" class="section"><div class="wrap"><div class="eyebrow">Philosophy</div><p class="philosophy">${settings.philosophy_body}</p></div></section>
-    <section id="capabilities" class="section"><div class="wrap"><div class="eyebrow">Capabilities</div><div class="grid" style="margin-top:28px"><div class="card"><h3>자산 구조 설계</h3><p>가문의 자산 구조, 지배구조, 승계 전략을 정교하게 설계합니다.</p></div><div class="card"><h3>투자 자문</h3><p>위험, 유동성, 세대 간 목적을 고려한 장기 투자 원칙을 세웁니다.</p></div><div class="card"><h3>가문 거버넌스</h3><p>가족헌장, 의사결정 원칙, 다음 세대 교육을 통해 지속가능한 승계를 돕습니다.</p></div></div></div></section>
-    <section id="contact" class="section"><div class="wrap"><div class="eyebrow">Contact</div><h2 style="font-weight:400; font-size:42px;">비공개 상담 문의</h2>${sent ? '<div class="notice">문의가 접수되었습니다. 확인 후 연락드리겠습니다.</div>' : ''}<form method="POST" action="/api/contact"><input name="name" placeholder="성함" required /><input name="email" type="email" placeholder="이메일" required /><textarea name="message" rows="5" placeholder="문의 내용을 적어주세요" required></textarea><button type="submit">문의 보내기</button></form></div></section>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Private Family Office</div>
+        <h1>${settings.main_headline}</h1>
+        <p class="sub">${settings.main_subcopy}</p>
+        <a class="cta" href="#contact">상담 문의하기</a>
+      </div>
+    </section>
+
+    <section id="philosophy" class="section section-bg">
+      <div class="wrap">
+        <div class="eyebrow" style="text-align:center">Philosophy</div>
+        <p class="philosophy">${settings.philosophy_body}</p>
+      </div>
+    </section>
+
+    <section id="capabilities" class="section">
+      <div class="wrap">
+        <div class="eyebrow" style="text-align:center">Capabilities</div>
+        <div class="grid">
+          <div class="card">
+            <h3>자산 구조 설계</h3>
+            <p>가문의 자산 구조, 지배구조, 승계 전략을 정교하게 설계합니다.</p>
+          </div>
+          <div class="card">
+            <h3>투자 자문</h3>
+            <p>위험, 유동성, 세대 간 목적을 고려한 장기 투자 원칙을 세웁니다.</p>
+          </div>
+          <div class="card">
+            <h3>가문 거버넌스</h3>
+            <p>가족헌장, 의사결정 원칙, 다음 세대 교육을 통해 지속가능한 승계를 돕습니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section section-bg">
+      <div class="wrap">
+        <div class="eyebrow" style="text-align:center">Contact</div>
+        <h2 style="text-align:center; font-weight:400; font-size:36px; margin-bottom:40px;">비공개 상담 문의</h2>
+        ${sent ? '<div class="notice">문의가 접수되었습니다. 확인 후 연락드리겠습니다.</div>' : ''}
+        <form method="POST" action="/api/contact">
+          <input name="name" placeholder="성함" required />
+          <input name="email" type="email" placeholder="이메일" required />
+          <textarea name="message" rows="5" placeholder="문의 내용을 적어주세요" required></textarea>
+          <button type="submit">문의 보내기</button>
+        </form>
+      </div>
+    </section>
   </main>
-  <footer><div class="wrap">© Eopé Family Office. All inquiries are handled confidentially.</div></footer>
-  <a href="/admin" class="admin-link" title="Administrator Login"></a>
+
+  <footer>
+    <div class="wrap">© Eopé Family Office. All inquiries are handled confidentially.</div>
+  </footer>
 </body>
 </html>
   `
@@ -132,6 +238,8 @@ function renderAdmin(settings: Record<string, string>, messages: any[], error = 
   `
 }
 
+// --- 라우트 정의 ---
+
 app.get('/', async (c) => {
   const settings = await getSettings(c.env.DB)
   const sent = c.req.query('sent') === '1'
@@ -185,23 +293,18 @@ app.post('/admin/update-settings', async (c) => {
   const body = await c.req.parseBody()
   const id = String(body.admin_id ?? '')
   const pw = String(body.admin_pw ?? '')
-
   if (id !== ADMIN_ID || pw !== ADMIN_PW) return c.text('권한이 없습니다', 403)
-  
   try {
     const updates = [
       { key: 'main_headline', value: String(body.main_headline ?? '') },
       { key: 'main_subcopy', value: String(body.main_subcopy ?? '') },
       { key: 'philosophy_body', value: String(body.philosophy_body ?? '') },
     ]
-    
     for (const { key, value } of updates) {
       await c.env.DB.prepare('INSERT OR REPLACE INTO site_settings (key, value) VALUES (?, ?)')
         .bind(key, value)
         .run()
     }
-    
-    // 저장 후 다시 관리자 페이지로 리다이렉트 (인증 유지를 위해 쿼리스트링 포함)
     return c.redirect(`/admin?id=${ADMIN_ID}&pw=${ADMIN_PW}`, 303)
   } catch (e) {
     return c.text('저장 중 오류가 발생했습니다', 500)
@@ -216,5 +319,3 @@ app.get('/api/settings', async (c) => {
 app.notFound((c) => c.text('페이지를 찾을 수 없습니다', 404))
 
 export default app
-  
-  
